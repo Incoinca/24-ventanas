@@ -871,7 +871,9 @@
           "galeria" → fotos: ["fotos/1.jpg", ...], parrafos: [...]
           "audio"   → src: "audio/x.m4a", parrafos: [...]
           "enlace"  → url: "https://...", cta: "Escuchar", parrafos: [...]
-          "cupon"   → que: "...", fina: "..."
+          "cupon"   → que: "...", fina: "...", vale: "..." (opcional,
+                      cambia la etiqueta de arriba; por defecto "Vale por",
+                      o "Y además" cuando el cupón va al final de otra puerta)
           "susurro" → frase: "..."
           "carta"   → parrafos: [...], firma: "..."
 
@@ -898,7 +900,9 @@ const PUERTAS = {
           "Detrás de cada puerta hay algo: a veces un plan, a veces un regalo, a veces solo algo que quería decirte.",
           "Entra cada mañana y mira qué se encendió."
         ],
-        cupon:{ que:"Un pijama frufrú", fina:"Para que lo estrenes pronto. Ya vas a ver cuándo." } },
+        cupon:{ vale:"Una pista",
+                que:"Lo más bonito que no pide ocasión",
+                fina:"Llegará pronto." } },
 
   2:  { tipo:"cupon", titulo:"Una cita",
         que:"Cena, este [día] a las [hora]",
@@ -1185,7 +1189,8 @@ function render(d){
       h += "<ul>" + (p.items || []).map(i => "<li>" + i + "</li>").join("") + "</ul>";
       break;
     case "cupon":
-      h += '<div class="cupon"><div class="vale">Vale por</div><div class="que">' + p.que + "</div>" +
+      h += '<div class="cupon"><div class="vale">' + (p.vale || "Vale por") + "</div>" +
+           '<div class="que">' + p.que + "</div>" +
            (p.fina ? '<div class="fina">' + p.fina + "</div>" : "") + "</div>";
       break;
     case "susurro":
@@ -1194,7 +1199,7 @@ function render(d){
     case "carta":
       h += '<div class="carta">' + parrafosHTML(p.parrafos) + "</div>";
       if (p.cupon){
-        h += '<div class="cupon cupon-final"><div class="vale">Y además</div>' +
+        h += '<div class="cupon cupon-final"><div class="vale">' + (p.cupon.vale || "Y además") + "</div>" +
              '<div class="que">' + p.cupon.que + "</div>" +
              (p.cupon.fina ? '<div class="fina">' + p.cupon.fina + "</div>" : "") +
              "</div>";
@@ -1207,7 +1212,7 @@ function render(d){
 
   /* cualquier puerta puede llevar un cupón al final */
   if (p.cupon && p.tipo !== "carta"){
-    h += '<div class="cupon cupon-final"><div class="vale">Y además</div>' +
+    h += '<div class="cupon cupon-final"><div class="vale">' + (p.cupon.vale || "Y además") + "</div>" +
          '<div class="que">' + p.cupon.que + "</div>" +
          (p.cupon.fina ? '<div class="fina">' + p.cupon.fina + "</div>" : "") +
          "</div>";
