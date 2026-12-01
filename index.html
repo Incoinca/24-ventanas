@@ -680,6 +680,26 @@
     text-wrap: balance;
   }
 
+  /* ───────────── PAUSA (aviso seco, sin marca) ───────────── */
+  #pausa{
+    position: fixed;
+    inset: 0;
+    z-index: 320;
+    background: #f4f4f5;
+    color: #52525b;
+    display: grid;
+    place-items: center;
+    padding: 2rem;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  #pausa p{
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-align: center;
+  }
+
   /* ───────────── TELÓN (página cerrada) ───────────── */
   #telon{
     position: fixed;
@@ -787,7 +807,9 @@
   </div>
 </div>
 
-<div id="banda" hidden>Cerrada para Victoria — ella solo ve el telón</div>
+<div id="banda" hidden>Cerrada para Victoria — ella no ve el calendario</div>
+
+<div id="pausa" hidden><p>Este sitio ha sido pausado.</p></div>
 
 <div id="telon" hidden>
   <div class="tel-caja">
@@ -885,13 +907,17 @@ const PARA = "Victoria";
 const ANIO = 2026;
 
 /* ── INTERRUPTOR GENERAL ──────────────────────────────────────
-   true  → la página está cerrada. Quien entre ve el telón
-           ("casi listo"), no el calendario.
+   true  → la página está cerrada. Quien entre no ve el calendario.
    false → abierta. Ella ve el calendario y las ventanas que
            ya tocan por fecha.
    El taller (#taller + clave) entra igual, cerrada o abierta.
    ───────────────────────────────────────────────────────────── */
-const CERRADO = false;
+const CERRADO = true;
+
+/* Qué se ve cuando está cerrada:
+   "pausa" → aviso seco: "Este sitio ha sido pausado".
+   "telon" → "Casi listo", con la ventana a media luz.          */
+const MODO_CERRADO = "pausa";
 
 const PUERTAS = {
   1:  { tipo:"texto", titulo:"Bienvenida",
@@ -1029,11 +1055,11 @@ if (PIDE_CLAVE){
   try{ preview = sessionStorage.getItem("v24-taller") === "1"; }catch(e){}
 }
 
-/* ---- telón: si está cerrado, nadie ve el calendario ---- */
+/* ---- si está cerrado, nadie ve el calendario ---- */
 if (CERRADO && !preview && !PIDE_CLAVE){
   document.body.classList.add("cerrado");
-  const tel = document.getElementById("telon");
-  if (tel) tel.hidden = false;
+  const tapa = document.getElementById(MODO_CERRADO === "pausa" ? "pausa" : "telon");
+  if (tapa) tapa.hidden = false;
 }
 
 /* ---- en el taller, recordar que para ella sigue cerrada ---- */
