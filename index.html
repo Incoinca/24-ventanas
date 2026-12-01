@@ -904,9 +904,13 @@ const PUERTAS = {
                 que:"Lo más bonito que no pide ocasión",
                 fina:"Llegará pronto." } },
 
-  2:  { tipo:"cupon", titulo:"Una cita",
-        que:"Cena, este [día] a las [hora]",
-        fina:"No te digo dónde. Yo paso por ti." },
+  2:  { tipo:"texto", titulo:"Una cita",
+        parrafos:[
+          "Hoy no hay mucho que leer. Cierra esto y sigue con tu día."
+        ],
+        cupon:{ vale:"Esta tarde",
+                que:"Te paso buscando a las 5",
+                fina:"No te digo a dónde. Tú sal y ya." } },
 
   3:  { tipo:"texto", titulo:"El día que te conocí",
         parrafos:["Cómo fue, contado bien.","Lo que se te quedó grabado de ese día."] },
