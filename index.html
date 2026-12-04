@@ -611,6 +611,13 @@
     text-decoration:none;
   }
   .enlace:hover{ filter: brightness(1.08) }
+  .enlaces{ display:flex; flex-wrap:wrap; gap:.6rem; margin-top:.4rem }
+  .enlaces .enlace{ margin-top:0 }
+  .enlace.suave{
+    color: var(--luz);
+    background: transparent;
+    box-shadow: inset 0 0 0 1px rgba(240,179,87,.45);
+  }
 
   .cupon{
     border:1px dashed var(--luz);
@@ -893,6 +900,7 @@
           "galeria" → fotos: ["fotos/1.jpg", ...], parrafos: [...]
           "audio"   → src: "audio/x.m4a", parrafos: [...]
           "enlace"  → url: "https://...", cta: "Escuchar", parrafos: [...]
+                      o enlaces: [{url, cta, tono:"suave"}, ...] para varios
           "cupon"   → que: "...", fina: "...", vale: "..." (opcional,
                       cambia la etiqueta de arriba; por defecto "Vale por",
                       o "Y además" cuando el cupón va al final de otra puerta)
@@ -946,10 +954,17 @@ const PUERTAS = {
           "Todo lo demás vino de ahí."
         ] },
 
-  4:  { tipo:"enlace", titulo:"Esta canción me recuerda a ti",
-        url:"https://open.spotify.com/",
-        cta:"Escuchar",
-        parrafos:["Dos líneas sobre por qué esta y no otra."] },
+  4:  { tipo:"enlace", titulo:"La primera y la de ahora",
+        parrafos:[
+          "La primera te la dediqué cuando todavía no sabía si esto iba a algún lado.",
+          "La segunda es de ahora. Óyelas en ese orden."
+        ],
+        enlaces:[
+          { url:"https://open.spotify.com/track/6qqrTXSdwiJaq8SO0X2lSe",
+            cta:"La primera", tono:"suave" },
+          { url:"https://open.spotify.com/track/6GsxczOZvDfjwHGsfIzdSl",
+            cta:"La de ahora" }
+        ] },
 
   5:  { tipo:"cupon", titulo:"Hoy es sábado",
         que:"Un día entero de películas navideñas",
@@ -1218,7 +1233,14 @@ function render(d){
       break;
     case "enlace":
       h += parrafosHTML(p.parrafos);
-      h += '<a class="enlace" href="' + p.url + '" target="_blank" rel="noopener">' + (p.cta || "Abrir") + "</a>";
+      if (p.enlaces){
+        h += '<div class="enlaces">' + p.enlaces.map(e =>
+               '<a class="enlace' + (e.tono === "suave" ? " suave" : "") + '" href="' + e.url +
+               '" target="_blank" rel="noopener">' + (e.cta || "Abrir") + "</a>"
+             ).join("") + "</div>";
+      } else {
+        h += '<a class="enlace" href="' + p.url + '" target="_blank" rel="noopener">' + (p.cta || "Abrir") + "</a>";
+      }
       break;
     case "lista":
       h += "<ul>" + (p.items || []).map(i => "<li>" + i + "</li>").join("") + "</ul>";
