@@ -488,6 +488,9 @@
   .ticket .t-que{ font-family: var(--display); font-size: 1.08rem; line-height:1.25 }
   .ticket .t-fina{ font-size: .8rem; color: var(--crema-dim); line-height:1.45 }
   .ticket.canjeado{ opacity:.45 }
+  .ticket.bloq{ border-color: rgba(157,148,136,.5); background: rgba(157,148,136,.05) }
+  .ticket.bloq .t-dia{ color: var(--crema-dim) }
+  .ticket .t-sello.t-bloq{ display:inline-flex; align-items:center; gap:.35rem; color: var(--crema-dim); border-color: var(--borde) }
   .ticket.canjeado .t-que{ text-decoration: line-through }
   .ticket .t-sello{
     align-self:flex-start; margin-top:.25rem;
@@ -687,6 +690,15 @@
   .cupon .que{ font-family: var(--display); font-size:1.3rem; line-height:1.25; text-wrap: balance }
   .cupon .fina{ font-size:.8rem; color: var(--crema-dim) }
   .cupon-final{ margin-top: 1.5rem }
+  .cupon.bloqueado{ border-color: rgba(157,148,136,.55); background: rgba(157,148,136,.05) }
+  .cupon.bloqueado .que{ opacity:.85 }
+  .cupon .candado{
+    display:inline-flex; align-self:center; align-items:center; gap:.4rem;
+    margin-top:.35rem; padding:.3rem .8rem;
+    border:1px solid var(--borde); border-radius:999px;
+    font-size:.66rem; letter-spacing:.16em; text-transform:uppercase; color: var(--crema-dim);
+  }
+  .cupon .candado svg, .ticket .t-bloq svg{ width:11px; height:11px; fill: currentColor; flex:none }
 
   /* ───────────── CANDADO ───────────── */
   #candado{
@@ -1112,8 +1124,9 @@ const PUERTAS = {
         que:"Unos lentes de sol",
         fina:"" },
 
-  18: { tipo:"texto", titulo:"Lo que cambió desde que te conozco",
-        parrafos:["Lo que cambió.","Sin exagerar, pero sin quedarte corto."] },
+  18: { tipo:"cupon", titulo:"Un plan", bloqueado:true,
+        que:"Un paseo en las alturas",
+        fina:"Ponte zapatos cómodos. Lo demás es sorpresa." },
 
   19: { tipo:"cupon", titulo:"Un plan",
         que:"Una sesión de fotos, donde tú digas",
@@ -1124,11 +1137,11 @@ const PUERTAS = {
         cta:"Abrir la playlist",
         parrafos:["Están en ese orden por algo."] },
 
-  21: { tipo:"cupon", titulo:"Un vale",
+  21: { tipo:"cupon", titulo:"Función reservada", bloqueado:true,
         que:"Cine, la que tú quieras ver",
         fina:"Cotufas incluidas." },
 
-  22: { tipo:"cupon", titulo:"Un vale",
+  22: { tipo:"cupon", titulo:"Mesa para dos", bloqueado:true,
         que:"Una cena",
         fina:"Esta la escojo yo." },
 
@@ -1140,7 +1153,7 @@ const PUERTAS = {
           "Aquí va la carta final.",
           "Escríbela de última, cuando sepas exactamente qué quieres decir."
         ],
-        cupon:{ que:"Un viaje a la Colonia Tovar", fina:"Tú pones la fecha." },
+        cupon:{ que:"Un viaje especial", fina:"A dónde, te lo digo cuando se desbloquee.", bloqueado:true },
         firma:"— " + DE }
 };
 
@@ -1149,8 +1162,10 @@ const PUERTAS = {
    Días cuyo vale queda guardado en el apartado "Tickets por canjear".
    Solo aparecen cuando su ventana ya se encendió.
    Cuando lo canjeen, pasa el número a CANJEADOS: queda tachado.
+   Un cupón con bloqueado:true sale con candado ("Todavía no se
+   puede canjear"); para desbloquearlo, se le quita esa línea.
    ───────────────────────────────────────────────────────────── */
-const POR_CANJEAR = [11, 15];
+const POR_CANJEAR = [11, 15, 18, 21, 22, 24];
 const CANJEADOS   = [];
 
 /* Lo que aparece cuando ya abrió las 24 */
@@ -1316,6 +1331,17 @@ function imagen(src, clase, alt){
          '" onerror="this.outerHTML=\'<div class=&quot;hueco&quot;>Falta ' + src + '</div>\'">';
 }
 
+const CANDADO_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1.5A1.5 1.5 0 0 1 20 11.5v9A1.5 1.5 0 0 1 18.5 22h-13A1.5 1.5 0 0 1 4 20.5v-9A1.5 1.5 0 0 1 5.5 10H7Zm2 0h6V7a3 3 0 0 0-6 0v3Z"/></svg>';
+
+function cuponHTML(c, extra, valeDef){
+  return '<div class="cupon' + (extra ? " " + extra : "") + (c.bloqueado ? " bloqueado" : "") + '">' +
+         '<div class="vale">' + (c.vale || valeDef) + "</div>" +
+         '<div class="que">' + c.que + "</div>" +
+         (c.fina ? '<div class="fina">' + c.fina + "</div>" : "") +
+         (c.bloqueado ? '<div class="candado">' + CANDADO_SVG + 'Bloqueado por ahora</div>' : "") +
+         "</div>";
+}
+
 function render(d){
   const p = PUERTAS[d];
   if (!p) return "<p>Esta puerta todavía está vacía.</p>";
@@ -1350,21 +1376,14 @@ function render(d){
       h += "<ul>" + (p.items || []).map(i => "<li>" + i + "</li>").join("") + "</ul>";
       break;
     case "cupon":
-      h += '<div class="cupon"><div class="vale">' + (p.vale || "Vale por") + "</div>" +
-           '<div class="que">' + p.que + "</div>" +
-           (p.fina ? '<div class="fina">' + p.fina + "</div>" : "") + "</div>";
+      h += cuponHTML(p, "", "Vale por");
       break;
     case "susurro":
       h += '<div class="susurro">' + p.frase + "</div>";
       break;
     case "carta":
       h += '<div class="carta">' + parrafosHTML(p.parrafos) + "</div>";
-      if (p.cupon){
-        h += '<div class="cupon cupon-final"><div class="vale">' + (p.cupon.vale || "Y además") + "</div>" +
-             '<div class="que">' + p.cupon.que + "</div>" +
-             (p.cupon.fina ? '<div class="fina">' + p.cupon.fina + "</div>" : "") +
-             "</div>";
-      }
+      if (p.cupon) h += cuponHTML(p.cupon, "cupon-final", "Y además");
       if (p.firma) h += '<div class="firma">' + p.firma + "</div>";
       break;
     default:
@@ -1373,10 +1392,7 @@ function render(d){
 
   /* cualquier puerta puede llevar un cupón al final */
   if (p.cupon && p.tipo !== "carta"){
-    h += '<div class="cupon cupon-final"><div class="vale">' + (p.cupon.vale || "Y además") + "</div>" +
-         '<div class="que">' + p.cupon.que + "</div>" +
-         (p.cupon.fina ? '<div class="fina">' + p.cupon.fina + "</div>" : "") +
-         "</div>";
+    h += cuponHTML(p.cupon, "cupon-final", "Y además");
   }
 
   if (preview) h += '<div class="nota-edit">Taller — todas las ventanas abiertas. El enlace que le mandas a ella no lleva #taller.</div>';
@@ -1429,13 +1445,14 @@ document.addEventListener("keydown", e => {
     const hecho = CANJEADOS.includes(d);
     const b = document.createElement("button");
     b.type = "button";
-    b.className = "ticket" + (hecho ? " canjeado" : "");
+    b.className = "ticket" + (hecho ? " canjeado" : (c.bloqueado ? " bloq" : ""));
     b.setAttribute("aria-label", "Ticket del " + d + " de diciembre: " + (c.que || p.titulo || ""));
     b.innerHTML =
       '<span class="t-dia">' + String(d).padStart(2,"0") + '</span>' +
       '<span class="t-txt"><span class="t-que">' + (c.que || p.titulo || "") + '</span>' +
       (c.fina ? '<span class="t-fina">' + c.fina + '</span>' : '') +
-      (hecho ? '<span class="t-sello">Canjeado</span>' : '') + '</span>';
+      (hecho ? '<span class="t-sello">Canjeado</span>' :
+       c.bloqueado ? '<span class="t-sello t-bloq">' + CANDADO_SVG + 'Bloqueado</span>' : '') + '</span>';
     b.addEventListener("click", () => {
       const v = document.querySelector('.ventana[data-dia="' + d + '"]') || p24;
       abrir(d, v);
