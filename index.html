@@ -677,6 +677,12 @@
     margin-bottom:.9rem;
   }
   .galeria .hueco{ aspect-ratio:4/5; margin:0 }
+  .galeria.con-frases{ grid-template-columns:1fr; gap:1.6rem; margin-top:1.2rem; margin-bottom:0 }
+  .galeria.con-frases figure{ margin:0 }
+  .galeria.con-frases figcaption{
+    margin-top:.65rem; font-family: var(--display); font-weight:300; font-style:italic;
+    font-size:1.05rem; line-height:1.5; color: var(--crema);
+  }
 
   audio{ width:100%; margin-bottom:1rem }
 
@@ -1142,9 +1148,18 @@ const PUERTAS = {
         que:"Una tarde de pizza, donde tú digas",
         fina:"No se vence. Eso sí, todavía no se puede canjear: el día lo cuadramos juntos." },
 
-  16: { tipo:"galeria", titulo:"Las cosas que me recuerdan a ti",
-        fotos:["fotos/16-1.jpg","fotos/16-2.jpg","fotos/16-3.jpg","fotos/16-4.jpg"],
-        parrafos:["Salí a buscarlas estas semanas. Esto fue lo que encontré."] },
+  16: { tipo:"galeria", titulo:"Los sitios que me recuerdan a ti",
+        parrafos:["Hoy salí con el teléfono a buscar los sitios que me recuerdan a ti. Esto fue lo que encontré."],
+        fotos:[
+          { src:"fotos/16-1.jpg",
+            frase:"Cada vez que paso por aquí me acuerdo de una chica que amo demasiado. Ya sabes cuál." },
+          { src:"fotos/16-2.jpg",
+            frase:"Un sitio al que venimos mucho. No diría que es tu favorito, pero aquí tenemos buenos recuerdos." },
+          { src:"fotos/16-3.jpg",
+            frase:"Donde empezó todo. Era una salida para conocernos y terminó siendo el sitio donde me enamoré de ti." },
+          { src:"fotos/16-4.jpg",
+            frase:"Y el sitio donde soy más feliz no es un sitio. Es estar contigo." }
+        ] },
 
   17: { tipo:"cupon", titulo:"Para ti",
         que:"Unos lentes de sol",
@@ -1384,8 +1399,17 @@ function render(d){
       h += parrafosHTML(p.parrafos);
       break;
     case "galeria":
-      h += '<div class="galeria">' + (p.fotos || []).map(f => imagen(f, "", "")).join("") + "</div>";
-      h += parrafosHTML(p.parrafos);
+      if ((p.fotos || []).some(f => typeof f === "object")){
+        /* fotos con frase: una debajo de la otra, el texto de entrada arriba */
+        h += parrafosHTML(p.parrafos);
+        h += '<div class="galeria con-frases">' + p.fotos.map(f =>
+               '<figure>' + imagen(f.src || f, "", f.frase || "") +
+               (f.frase ? '<figcaption>' + f.frase + '</figcaption>' : '') + '</figure>'
+             ).join("") + "</div>";
+      } else {
+        h += '<div class="galeria">' + (p.fotos || []).map(f => imagen(f, "", "")).join("") + "</div>";
+        h += parrafosHTML(p.parrafos);
+      }
       break;
     case "audio":
       h += '<audio controls preload="none" src="' + p.src + '"></audio>';
