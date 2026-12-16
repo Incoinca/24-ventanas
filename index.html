@@ -490,6 +490,7 @@
   .ticket.canjeado{ opacity:.45 }
   .ticket.bloq{ border-color: rgba(157,148,136,.5); background: rgba(157,148,136,.05) }
   .ticket.bloq .t-dia{ color: var(--crema-dim) }
+  .ticket.tapado .t-que{ font-style: italic; color: var(--crema-dim) }
   .ticket .t-sello.t-bloq{ display:inline-flex; align-items:center; gap:.35rem; color: var(--crema-dim); border-color: var(--borde) }
   .ticket.canjeado .t-que{ text-decoration: line-through }
   .ticket .t-sello{
@@ -1221,7 +1222,11 @@ function guardar(){
 }
 
 function disponible(dia){
-  if (preview) return true;
+  return preview || porFecha(dia);
+}
+
+/* ¿ya llegó el día, de verdad? (ignora el taller) */
+function porFecha(dia){
   const h = new Date();
   const a = h.getFullYear(), m = h.getMonth(), d = h.getDate();
   if (a > ANIO) return true;
@@ -1437,13 +1442,35 @@ document.addEventListener("keydown", e => {
   const sec = document.getElementById("tickets");
   const lista = document.getElementById("t-lista");
   if (!sec || !lista) return;
-  const dias = POR_CANJEAR.filter(d => PUERTAS[d] && disponible(d)).sort((a,b) => a - b);
+  /* los que ya llegaron se ven completos; los bloqueados que todavía
+     no llegan salen tapados, sin contenido, con su fecha */
+  const dias = POR_CANJEAR.filter(d => {
+    const p = PUERTAS[d]; if (!p) return false;
+    const c = p.tipo === "cupon" ? p : (p.cupon || {});
+    return porFecha(d) || c.bloqueado;
+  }).sort((a,b) => a - b);
   if (!dias.length) return;
   for (const d of dias){
     const p = PUERTAS[d];
     const c = p.tipo === "cupon" ? p : (p.cupon || {});
     const hecho = CANJEADOS.includes(d);
     const b = document.createElement("button");
+    if (!porFecha(d)){
+      b.type = "button";
+      b.className = "ticket bloq tapado";
+      b.setAttribute("aria-label", "Ticket del " + d + " de diciembre, todavía tapado");
+      b.innerHTML =
+        '<span class="t-dia">' + String(d).padStart(2,"0") + '</span>' +
+        '<span class="t-txt"><span class="t-que">Todavía no te lo puedo decir</span>' +
+        '<span class="t-fina">Se destapa el ' + d + ' de diciembre.</span>' +
+        '<span class="t-sello t-bloq">' + CANDADO_SVG + 'Bloqueado</span></span>';
+      b.addEventListener("click", () => {
+        if (preview){ abrir(d, document.querySelector('.ventana[data-dia="' + d + '"]') || p24); return; }
+        avisar(d);
+      });
+      lista.appendChild(b);
+      continue;
+    }
     b.type = "button";
     b.className = "ticket" + (hecho ? " canjeado" : (c.bloqueado ? " bloq" : ""));
     b.setAttribute("aria-label", "Ticket del " + d + " de diciembre: " + (c.que || p.titulo || ""));
