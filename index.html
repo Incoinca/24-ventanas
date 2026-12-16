@@ -441,6 +441,60 @@
     50%    { transform: rotate(45deg) scale(1.14); opacity:1 }
   }
 
+
+  /* ───────────── TICKETS POR CANJEAR ───────────── */
+  .tickets{ margin-top: 2.4rem }
+  .tickets .t-cab{ text-align:center; margin-bottom: 1.1rem; display:flex; flex-direction:column; gap:.35rem; align-items:center }
+  .tickets .t-cab .eyebrow{ font-size:.7rem; letter-spacing:.24em; text-transform:uppercase; color: var(--luz) }
+  .tickets .t-cab h3{
+    font-family: var(--display); font-weight:300;
+    font-size: clamp(1.5rem, 5.6vw, 2rem); line-height:1.1;
+    font-variation-settings: 'SOFT' 40, 'WONK' 1;
+  }
+  .tickets .t-cab p{ color: var(--crema-dim); font-size:.88rem; max-width: 38ch; text-wrap: balance }
+  .t-lista{ display:grid; gap:.7rem }
+  @media (min-width: 620px){ .t-lista{ grid-template-columns: 1fr 1fr } }
+  .ticket{
+    position: relative;
+    display: grid;
+    grid-template-columns: 3.2rem 1fr;
+    align-items: stretch;
+    text-align: left;
+    width: 100%;
+    border: 1px dashed rgba(240,179,87,.55);
+    border-radius: 8px;
+    background: rgba(240,179,87,.06);
+    color: var(--crema);
+    font-family: var(--cuerpo);
+    cursor: pointer;
+    overflow: hidden;
+    transition: transform .18s ease, background .18s ease;
+  }
+  .ticket:hover{ transform: translateY(-2px); background: rgba(240,179,87,.1) }
+  .ticket:focus-visible{ outline: 2px solid var(--crema); outline-offset: 2px }
+  .ticket::before, .ticket::after{
+    content:""; position:absolute; left: 3.2rem; width: 14px; height: 14px;
+    margin-left: -7px; border-radius: 50%; background: var(--noche);
+  }
+  .ticket::before{ top: -8px }
+  .ticket::after{ bottom: -8px }
+  .ticket .t-dia{
+    display:grid; place-items:center;
+    border-right: 1px dashed rgba(240,179,87,.4);
+    font-family: var(--display); font-size: 1.3rem; color: var(--luz);
+    font-variant-numeric: tabular-nums;
+  }
+  .ticket .t-txt{ padding: .85rem 1rem .9rem; display:flex; flex-direction:column; gap:.2rem }
+  .ticket .t-que{ font-family: var(--display); font-size: 1.08rem; line-height:1.25 }
+  .ticket .t-fina{ font-size: .8rem; color: var(--crema-dim); line-height:1.45 }
+  .ticket.canjeado{ opacity:.45 }
+  .ticket.canjeado .t-que{ text-decoration: line-through }
+  .ticket .t-sello{
+    align-self:flex-start; margin-top:.25rem;
+    font-size:.6rem; letter-spacing:.2em; text-transform:uppercase;
+    color: var(--salvia); border:1px solid var(--salvia); border-radius:999px; padding:.1rem .55rem;
+  }
+
   /* ───────────── EL FINAL ───────────── */
   .final{
     margin-top: 2.4rem;
@@ -866,6 +920,16 @@
       </button>
     </div>
 
+
+    <section class="tickets" id="tickets" hidden>
+      <div class="t-cab">
+        <div class="eyebrow">Guardados</div>
+        <h3>Tickets por canjear</h3>
+        <p>Los que todavía te debo. No se vencen.</p>
+      </div>
+      <div class="t-lista" id="t-lista"></div>
+    </section>
+
     <section class="final" id="final" hidden>
       <span class="f-estrella" aria-hidden="true">
         <svg viewBox="0 0 24 24"><path d="M12 0 L14.3 9.7 L24 12 L14.3 14.3 L12 24 L9.7 14.3 L0 12 L9.7 9.7 Z"></path></svg>
@@ -1079,6 +1143,15 @@ const PUERTAS = {
         cupon:{ que:"Un viaje a la Colonia Tovar", fina:"Tú pones la fecha." },
         firma:"— " + DE }
 };
+
+
+/* ── TICKETS POR CANJEAR ──────────────────────────────────────
+   Días cuyo vale queda guardado en el apartado "Tickets por canjear".
+   Solo aparecen cuando su ventana ya se encendió.
+   Cuando lo canjeen, pasa el número a CANJEADOS: queda tachado.
+   ───────────────────────────────────────────────────────────── */
+const POR_CANJEAR = [15];
+const CANJEADOS   = [];
 
 /* Lo que aparece cuando ya abrió las 24 */
 const FINAL = {
@@ -1341,6 +1414,36 @@ modal.addEventListener("click", e => { if (e.target === modal) cerrar(); });
 document.addEventListener("keydown", e => {
   if (e.key === "Escape" && !modal.hidden) cerrar();
 });
+
+
+/* ---- tickets por canjear ---- */
+(function(){
+  const sec = document.getElementById("tickets");
+  const lista = document.getElementById("t-lista");
+  if (!sec || !lista) return;
+  const dias = POR_CANJEAR.filter(d => PUERTAS[d] && disponible(d)).sort((a,b) => a - b);
+  if (!dias.length) return;
+  for (const d of dias){
+    const p = PUERTAS[d];
+    const c = p.tipo === "cupon" ? p : (p.cupon || {});
+    const hecho = CANJEADOS.includes(d);
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "ticket" + (hecho ? " canjeado" : "");
+    b.setAttribute("aria-label", "Ticket del " + d + " de diciembre: " + (c.que || p.titulo || ""));
+    b.innerHTML =
+      '<span class="t-dia">' + String(d).padStart(2,"0") + '</span>' +
+      '<span class="t-txt"><span class="t-que">' + (c.que || p.titulo || "") + '</span>' +
+      (c.fina ? '<span class="t-fina">' + c.fina + '</span>' : '') +
+      (hecho ? '<span class="t-sello">Canjeado</span>' : '') + '</span>';
+    b.addEventListener("click", () => {
+      const v = document.querySelector('.ventana[data-dia="' + d + '"]') || p24;
+      abrir(d, v);
+    });
+    lista.appendChild(b);
+  }
+  sec.hidden = false;
+})();
 
 /* ---- candado del taller ---- */
 (function(){
