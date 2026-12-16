@@ -490,7 +490,32 @@
   .ticket.canjeado{ opacity:.45 }
   .ticket.bloq{ border-color: rgba(157,148,136,.5); background: rgba(157,148,136,.05) }
   .ticket.bloq .t-dia{ color: var(--crema-dim) }
-  .ticket.tapado .t-que{ font-style: italic; color: var(--crema-dim) }
+
+  /* ticket tapado: una ventana cerrada encima, del color de su día */
+  .ticket.tapado{
+    display:block; min-height: 5.8rem; border: none; color: var(--tinta);
+  }
+  .ticket.tapado::before, .ticket.tapado::after{
+    border-radius:0; margin:0; background: rgba(11,16,24,.28); width:auto; height:auto;
+  }
+  .ticket.tapado::before{ left:50%; top:0; bottom:0; width:1.5px; transform:translateX(-50%) }
+  .ticket.tapado::after { top:50%; left:0; right:0; height:1.5px; transform:translateY(-50%) }
+  .ticket.tapado .t-tapa{
+    position:absolute; inset:0; z-index:2;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.15rem;
+  }
+  .ticket.tapado .t-num{ font-family: var(--display); font-size:1.7rem; line-height:1; font-variant-numeric: tabular-nums }
+  .ticket.tapado .t-cuando{
+    display:inline-flex; align-items:center; gap:.35rem;
+    font-size:.62rem; letter-spacing:.18em; text-transform:uppercase; opacity:.75;
+  }
+  .ticket.tapado .t-cuando svg{ width:10px; height:10px; fill: currentColor }
+  .ticket.tapado:hover{ background-color: transparent }
+  .ticket.tapado.t-luz    { background: linear-gradient(170deg, #f7c877, var(--luz));    box-shadow: 0 0 22px -6px rgba(240,179,87,.5) }
+  .ticket.tapado.t-brasa  { background: linear-gradient(170deg, #dd7e6f, var(--brasa));  box-shadow: 0 0 22px -6px rgba(199,90,78,.45) }
+  .ticket.tapado.t-salvia { background: linear-gradient(170deg, #8fae97, var(--salvia)); box-shadow: 0 0 22px -6px rgba(109,144,120,.4) }
+  .ticket.tapado.t-hielo  { background: linear-gradient(170deg, #86b3d3, var(--hielo));  box-shadow: 0 0 22px -6px rgba(91,135,168,.45) }
+  .ticket.tapado.t-ciruela{ background: linear-gradient(170deg, #c58cab, var(--ciruela));box-shadow: 0 0 22px -6px rgba(160,93,126,.45) }
   .ticket .t-sello.t-bloq{ display:inline-flex; align-items:center; gap:.35rem; color: var(--crema-dim); border-color: var(--borde) }
   .ticket.canjeado .t-que{ text-decoration: line-through }
   .ticket .t-sello{
@@ -1457,13 +1482,11 @@ document.addEventListener("keydown", e => {
     const b = document.createElement("button");
     if (!porFecha(d)){
       b.type = "button";
-      b.className = "ticket bloq tapado";
+      b.className = "ticket tapado " + TONOS[(d - 1) % TONOS.length];
       b.setAttribute("aria-label", "Ticket del " + d + " de diciembre, todavía tapado");
       b.innerHTML =
-        '<span class="t-dia">' + String(d).padStart(2,"0") + '</span>' +
-        '<span class="t-txt"><span class="t-que">Todavía no te lo puedo decir</span>' +
-        '<span class="t-fina">Se destapa el ' + d + ' de diciembre.</span>' +
-        '<span class="t-sello t-bloq">' + CANDADO_SVG + 'Bloqueado</span></span>';
+        '<span class="t-tapa"><span class="t-num">' + String(d).padStart(2,"0") + '</span>' +
+        '<span class="t-cuando">' + CANDADO_SVG + 'Se destapa el ' + d + '</span></span>';
       b.addEventListener("click", () => {
         if (preview){ abrir(d, document.querySelector('.ventana[data-dia="' + d + '"]') || p24); return; }
         avisar(d);
