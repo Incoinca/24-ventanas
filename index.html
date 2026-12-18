@@ -1165,9 +1165,9 @@ const PUERTAS = {
         que:"Unos lentes de sol",
         fina:"" },
 
-  18: { tipo:"cupon", titulo:"Un plan", bloqueado:true,
+  18: { tipo:"cupon", titulo:"Un plan",
         que:"Un paseo en las alturas",
-        fina:"Ponte zapatos cómodos. Lo demás es sorpresa." },
+        fina:"Ponte zapatos cómodos y trae un suéter. Mejor si es el nuestro. Allá arriba hace frío y lo demás es sorpresa." },
 
   19: { tipo:"cupon", titulo:"Un plan",
         que:"Una sesión de fotos, donde tú digas",
@@ -1208,6 +1208,9 @@ const PUERTAS = {
    ───────────────────────────────────────────────────────────── */
 const POR_CANJEAR = [11, 15, 18, 21, 22, 24];
 const CANJEADOS   = [];
+
+/* Ventanas que se encienden antes de su fecha (para avisar con tiempo). */
+const ADELANTADAS = [18];
 
 /* Lo que aparece cuando ya abrió las 24 */
 const FINAL = {
@@ -1267,6 +1270,7 @@ function disponible(dia){
 
 /* ¿ya llegó el día, de verdad? (ignora el taller) */
 function porFecha(dia){
+  if (ADELANTADAS.includes(dia)) return true;
   const h = new Date();
   const a = h.getFullYear(), m = h.getMonth(), d = h.getDate();
   if (a > ANIO) return true;
