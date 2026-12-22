@@ -526,8 +526,22 @@
 
 
   /* ───────────── EL TICKET DEL 4 DE ABRIL ───────────── */
-  .after{ margin-top: 2.4rem; animation: llegarFinal 1.1s ease-out both }
-  .after .a-cab{ text-align:center; margin-bottom: 1rem; font-size:.7rem; letter-spacing:.24em; text-transform:uppercase; color: var(--luz) }
+  .after{ margin-top: 1.4rem; animation: llegarFinal 1.1s ease-out both }
+  .after-tapa{ margin-top: 1.4rem }
+  .a-tapado{
+    width:100%; display:flex; align-items:center; gap:1rem; text-align:left; cursor:pointer;
+    border:none; border-radius:14px; padding:1.3rem 1.4rem; font-family: var(--cuerpo);
+    color:#f2c230; background-color:#2a1320;
+    background-image: radial-gradient(rgba(215,38,30,.35) 1px, transparent 1.6px); background-size:7px 7px;
+    box-shadow: inset 0 0 0 2px #d7261e, 0 0 36px -12px rgba(215,38,30,.7);
+  }
+  .a-tapado:focus-visible{ outline: 2px solid var(--crema); outline-offset: 2px }
+  .a-t-num{ font-size:1.8rem; line-height:1 }
+  .a-t-txt{ display:flex; flex-direction:column; gap:.3rem }
+  .a-t-q{ font-family: var(--display); font-style: italic; font-size:1.15rem; color:#fff3d6 }
+  .a-t-c{ display:inline-flex; align-items:center; gap:.4rem; font-size:.66rem; font-weight:700; letter-spacing:.18em; text-transform:uppercase }
+  .a-t-c svg{ width:11px; height:11px; fill: currentColor }
+  .after .a-cab, .after-tapa .a-cab{ text-align:center; margin-bottom: 1rem; font-size:.7rem; letter-spacing:.24em; text-transform:uppercase; color: var(--luz) }
   .a-ticket{
     position: relative; display: grid; grid-template-columns: 1fr auto;
     border-radius: 14px; overflow: hidden; color: #2a1320;
@@ -1005,8 +1019,16 @@
 
 
 
-    <section class="after" id="after" hidden aria-label="Un ticket especial: Rawayana, 4 de abril">
-      <div class="a-cab">Se desbloqueó un ticket especial</div>
+
+    <section class="tickets" id="tickets" hidden>
+      <div class="t-cab">
+        <div class="eyebrow">Guardados</div>
+        <h3>Tickets por canjear</h3>
+        <p>Los que todavía te debo. No se vencen.</p>
+      </div>
+      <div class="t-lista" id="t-lista"></div>
+      <div class="after" id="after" hidden>
+      <div class="a-cab">Ticket especial</div>
       <div class="a-ticket">
         <div class="a-cuerpo">
           <div class="a-sol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0 L14.3 9.7 L24 12 L14.3 14.3 L12 24 L9.7 14.3 L0 12 L9.7 9.7 Z"></path></svg>Rawayana · Caracas</div>
@@ -1020,15 +1042,15 @@
           <div class="t3">Victoria<br>&amp; Alejandro</div>
         </div>
       </div>
-    </section>
-
-    <section class="tickets" id="tickets" hidden>
-      <div class="t-cab">
-        <div class="eyebrow">Guardados</div>
-        <h3>Tickets por canjear</h3>
-        <p>Los que todavía te debo. No se vencen.</p>
+    </div>
+      <div class="after-tapa" id="after-tapa" hidden>
+        <div class="a-cab">Ticket especial</div>
+        <button type="button" class="a-tapado" id="after-btn" aria-label="Ticket especial, todavía tapado">
+          <span class="a-t-num">✦</span>
+          <span class="a-t-txt"><span class="a-t-q">Este no te lo puedo decir todavía</span>
+          <span class="a-t-c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1.5A1.5 1.5 0 0 1 20 11.5v9A1.5 1.5 0 0 1 18.5 22h-13A1.5 1.5 0 0 1 4 20.5v-9A1.5 1.5 0 0 1 5.5 10H7Zm2 0h6V7a3 3 0 0 0-6 0v3Z"></path></svg>Se destapa el 24</span></span>
+        </button>
       </div>
-      <div class="t-lista" id="t-lista"></div>
     </section>
 
     <section class="final" id="final" hidden>
@@ -1601,7 +1623,15 @@ document.addEventListener("keydown", e => {
 /* ---- el ticket del 4 de abril: aparece el 24 ---- */
 (function(){
   const el = document.getElementById("after");
-  if (el && (porFecha(24) || preview)) el.hidden = false;
+  const tapa = document.getElementById("after-tapa");
+  const sec = document.getElementById("tickets");
+  if (!el || !tapa || !sec) return;
+  if (porFecha(24) || preview) el.hidden = false;
+  else {
+    tapa.hidden = false;
+    document.getElementById("after-btn").addEventListener("click", () => avisar(24));
+  }
+  sec.hidden = false;
 })();
 
 /* ---- candado del taller ---- */
