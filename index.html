@@ -1601,7 +1601,7 @@ document.addEventListener("keydown", e => {
 /* ---- el ticket del 4 de abril: aparece el 24 ---- */
 (function(){
   const el = document.getElementById("after");
-  if (el && porFecha(24)) el.hidden = false;
+  if (el && (porFecha(24) || preview)) el.hidden = false;
 })();
 
 /* ---- candado del taller ---- */
