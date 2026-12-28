@@ -436,6 +436,19 @@
     z-index: 5;
   }
 
+  /* el 31: la última, de noche y con dorado */
+  .puerta24.p31.encendida{
+    color:#f7c877;
+    background:
+      radial-gradient(90% 120% at 50% 0%, rgba(240,179,87,.35), transparent 60%),
+      radial-gradient(circle at 18% 30%, rgba(247,200,119,.9) 0 1.5px, transparent 2.5px),
+      radial-gradient(circle at 82% 22%, rgba(247,200,119,.8) 0 1.2px, transparent 2.2px),
+      radial-gradient(circle at 70% 75%, rgba(247,200,119,.7) 0 1.2px, transparent 2.2px),
+      radial-gradient(circle at 30% 80%, rgba(247,200,119,.6) 0 1px, transparent 2px),
+      linear-gradient(165deg, #3a1d33, #1b1424);
+    box-shadow: 0 0 44px -6px rgba(240,179,87,.55), inset 0 0 0 1.5px rgba(247,200,119,.6);
+  }
+
   @keyframes brillarEstrella{
     0%,100%{ transform: rotate(0deg) scale(1);     opacity:.9 }
     50%    { transform: rotate(45deg) scale(1.14); opacity:1 }
@@ -1016,6 +1029,16 @@
       </button>
     </div>
 
+    <div class="grande">
+      <button class="puerta24 p31" id="puerta31" type="button">
+        <span class="estrella" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 0 L14.3 9.7 L24 12 L14.3 14.3 L12 24 L9.7 14.3 L0 12 L9.7 9.7 Z"></path></svg>
+        </span>
+        <span class="g-n">31</span>
+        <span class="g-t">Fin de año · Una más</span>
+      </button>
+    </div>
+
 
 
 
@@ -1271,8 +1294,18 @@ const PUERTAS = {
           "Escríbela de última, cuando sepas exactamente qué quieres decir."
         ],
         cupon:{ que:"Un viaje especial", fina:"A dónde, te lo digo cuando se desbloquee.", bloqueado:true },
+        firma:"— " + DE },
+
+  31: { tipo:"carta", titulo:"31 de diciembre",
+        parrafos:[
+          "Aquí va la del 31.",
+          "Falta escribirla."
+        ],
         firma:"— " + DE }
 };
+
+/* cuántas puertas hay en total (1 al 24, más el 31) */
+const TOTAL = 25;
 
 
 /* ── TICKETS POR CANJEAR ──────────────────────────────────────
@@ -1362,7 +1395,7 @@ function marcarVista(el, dia){
   guardar();
   el.classList.add("vista");
   el.insertAdjacentHTML("beforeend", '<span class="marca"></span>');
-  if (vistas.size >= 24) setTimeout(mostrarFinal, 400);
+  if (vistas.size >= TOTAL) setTimeout(mostrarFinal, 400);
 }
 
 function mostrarFinal(){
@@ -1416,6 +1449,22 @@ if (disponible(24)){
   p24.setAttribute("aria-disabled", "true");
 }
 p24.addEventListener("click", () => pulsar(24, p24));
+
+/* ---- la puerta del 31 ---- */
+const p31 = document.getElementById("puerta31");
+if (disponible(31)){
+  p31.classList.add("encendida");
+  p31.style.animationDelay = "1.2s";
+  p31.setAttribute("aria-label", "Abrir el 31 de diciembre");
+  if (vistas.has(31)){
+    p31.classList.add("vista");
+    p31.insertAdjacentHTML("beforeend", '<span class="marca"></span>');
+  }
+} else {
+  p31.setAttribute("aria-label", "31 de diciembre, todavía cerrada");
+  p31.setAttribute("aria-disabled", "true");
+}
+p31.addEventListener("click", () => pulsar(31, p31));
 
 /* ---- abrir con el giro de la puerta ---- */
 function pulsar(dia, el){
@@ -1754,13 +1803,15 @@ window.addEventListener("hashchange", () => {
   if (!el) return;
   const ahora = new Date();
   const hoy = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
-  let meta = new Date(hoy.getFullYear(), 11, 24);
-  if (hoy > meta) meta = new Date(hoy.getFullYear() + 1, 11, 24);
+  /* hasta el 24 cuenta para el 24; después, para el 31; pasado el 31, se calla */
+  const d24 = new Date(ANIO, 11, 24), d31 = new Date(ANIO, 11, 31);
+  if (hoy > d31) return;
+  const meta = hoy > d24 ? d31 : d24, num = meta.getDate();
   const dias = Math.round((meta - hoy) / 86400000);
 
-  if (dias === 0)      el.innerHTML = "<b>Hoy</b> es 24 de diciembre";
-  else if (dias === 1) el.innerHTML = "<b>1</b> día para el 24";
-  else                 el.innerHTML = "<b>" + dias + "</b> días para el 24";
+  if (dias === 0)      el.innerHTML = "<b>Hoy</b> es " + num + " de diciembre";
+  else if (dias === 1) el.innerHTML = "<b>1</b> día para el " + num;
+  else                 el.innerHTML = "<b>" + dias + "</b> días para el " + num;
   el.hidden = false;
 })();
 
@@ -1793,7 +1844,7 @@ document.querySelector(".pie .de").textContent = DE;
 document.title = "24 ventanas para " + PARA;
 
 /* ---- ¿ya están todas abiertas? ---- */
-if (preview || vistas.size >= 24) mostrarFinal();
+if (preview || vistas.size >= TOTAL) mostrarFinal();
 </script>
 </body>
 </html>
