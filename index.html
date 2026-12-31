@@ -1479,6 +1479,8 @@ const TONOS = ["t-luz","t-brasa","t-salvia","t-luz","t-hielo","t-ciruela","t-bra
    generar el SHA-256 de la nueva y pegarlo abajo. */
 const CLAVE_HASH = "b170f30d201da73b7637e94391f22a4642f8c396f9c1c9f8b2799919ced46d78";
 const PIDE_CLAVE = location.hash === "#taller";
+/* 24-ventanas.pages.dev/#31 abre directo la última ventana, aunque la página esté pausada */
+const ES_31 = location.hash === "#31";
 
 let preview = false;
 if (PIDE_CLAVE){
@@ -1486,7 +1488,7 @@ if (PIDE_CLAVE){
 }
 
 /* ---- si está cerrado, nadie ve el calendario ---- */
-if (CERRADO && !preview && !PIDE_CLAVE){
+if (CERRADO && !preview && !PIDE_CLAVE && !(ES_31 && porFecha(31))){
   document.body.classList.add("cerrado");
   const tapa = document.getElementById(MODO_CERRADO === "pausa" ? "pausa" : "telon");
   if (tapa) tapa.hidden = false;
@@ -2060,6 +2062,12 @@ document.getElementById("nombre").textContent = PARA;
 document.getElementById("eyebrow").textContent = "Para " + PARA + " · Diciembre " + ANIO;
 document.querySelector(".pie .de").textContent = DE;
 document.title = "24 ventanas para " + PARA;
+
+/* ---- enlace directo a la última ventana ---- */
+if (ES_31 && disponible(31)){
+  abrirUltima(p31, 31);
+  if (CERRADO && !preview) document.getElementById("u-volver").hidden = true;
+}
 
 /* ---- ¿ya están todas abiertas? ---- */
 if (preview || vistas.size >= TOTAL) mostrarFinal();
