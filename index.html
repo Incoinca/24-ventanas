@@ -646,6 +646,7 @@
   .u-uva.comida .u-bola{ width: 1.8rem; height: 1.8rem; font-size: .7rem; flex: none }
   .u-uva.comida .u-utxt{ display:block; font-size: 1rem }
   .u-uhint{ text-align:center; margin-top: 1rem; font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: var(--crema-dim) }
+  .u-mcierre{ margin-top: 1.8rem; padding-left: 1.6rem; font-family: var(--display); font-style: italic; font-size: 1.1rem; color: var(--crema-dim) }
   .u-carta p{ font-family: var(--display); font-weight:300; font-size: 1.15rem; line-height: 1.8; margin-bottom: 1rem }
   .u-lista{ list-style:none; display:flex; flex-direction:column; gap:.8rem }
   .u-lista li{ padding: 1rem 1.1rem; border: 1px solid var(--borde); border-radius: 8px; background: rgba(18,26,38,.6); font-size: 1.02rem }
@@ -1393,6 +1394,7 @@ const ULTIMA = {
     { fecha:"Diciembre", titulo:"24 ventanas", texto:"Una cada mañana, ni antes ni todas de golpe." },
     { fecha:"Navidad", titulo:"El pijama", texto:"Lo más bonito que no pide ocasión. Te lo dije el 1." }
   ],
+  momentosCierre: "Y pasaron muchas cosas más que no caben aquí. Esto es solo un pedacito.",
   uvasIntro: "Dicen que hoy uno se come 12 uvas y pide 12 deseos. Yo en vez de deseos te traigo 12 cosas que me hacen feliz de haberte conocido.",
   uvas: [
     "Tu sonrisa, sobre todo cuando te ríes de mí",
@@ -1633,7 +1635,8 @@ function htmlUltima(){
   if (U.momentos && U.momentos.length){
     h += '<div class="u-sec"><span class="u-eyebrow">2026</span><h2>Lo que vivimos</h2><ol class="u-linea">' +
          U.momentos.map(m => '<li>' + (m.fecha ? '<div class="u-fecha">' + txt(m.fecha) + '</div>' : '') + '<div class="u-mt">' + txt(m.titulo) +
-         '</div><div class="u-mx">' + txt(m.texto) + '</div></li>').join("") + '</ol></div>';
+         '</div><div class="u-mx">' + txt(m.texto) + '</div></li>').join("") + '</ol>' +
+         (U.momentosCierre ? '<p class="u-mcierre">' + U.momentosCierre + '</p>' : '') + '</div>';
   }
   if (U.uvas && U.uvas.length){
     h += '<div class="u-sec"><span class="u-eyebrow">A medianoche</span><h2>12 uvas</h2>' +
