@@ -651,6 +651,8 @@
   .u-lista li{ padding: 1rem 1.1rem; border: 1px solid var(--borde); border-radius: 8px; background: rgba(18,26,38,.6); font-size: 1.02rem }
   .u-lista li::before{ content:"✦  "; color: var(--luz) }
   .u-cancion{ text-align:center }
+  .u-ctit{ font-family: var(--display); font-style: italic; font-size: 1.6rem; line-height:1.1 }
+  .u-cart{ font-size:.72rem; letter-spacing:.2em; text-transform:uppercase; color: var(--crema-dim); margin: .4rem 0 1.2rem }
   .u-cancion img{ max-width: 340px; width:100%; display:block; margin: 0 auto 1rem; border-radius: 6px }
   .u-cierre{ text-align:center; padding-top: 3rem }
   .u-cierre .f-estrella{ width: 36px; height: 36px; color: var(--luz); margin: 0 auto 1rem; display:block; animation: brillarEstrella 4s ease-in-out infinite }
@@ -1430,7 +1432,7 @@ const ULTIMA = {
     "Mérida, y esta vez el suéter sí lo vamos a usar",
     "Y hacer todas las cosas que quedaron pendientes en los tickets"
   ],
-  cancion: null,          /* p. ej. { codigo:"fotos/31-spotify.png", url:"https://open.spotify.com/track/..." } */
+  cancion: { titulo:"amoureux", artista:"Alleh", url:"https://open.spotify.com/track/2cURnEE2q9AielVdwkFtrs" },
   cierre: "Feliz año.",
   cierre2: "Te amo mucho.",
   firma: "— " + DE
@@ -1654,7 +1656,8 @@ function htmlUltima(){
   }
   h += '<div class="u-sec u-cancion"><h2>Para escuchar</h2>' + (U.cancion
         ? (U.cancion.codigo ? imagen(U.cancion.codigo, "", "Código de Spotify") : "") +
-          (U.cancion.url ? '<a class="enlace" href="' + U.cancion.url + '" target="_blank" rel="noopener">Escuchar</a>' : "")
+          (U.cancion.titulo ? '<p class="u-ctit">' + U.cancion.titulo + '</p><p class="u-cart">' + (U.cancion.artista || "") + '</p>' : "") +
+          (U.cancion.url ? '<a class="enlace" href="' + U.cancion.url + '" target="_blank" rel="noopener">Escuchar en Spotify</a>' : "")
         : '<p class="falta">[LA CANCIÓN DEL FINAL]</p>') + '</div>';
   h += '<div class="u-cierre"><span class="f-estrella">' + ESTRELLA + '</span><div class="c1">' + U.cierre + '</div>' + (U.cierre2 ? '<div class="c3">' + U.cierre2 + '</div>' : '') + '<div class="c2">' + U.firma + '</div></div>';
   if (preview) h += '<div class="nota-edit">Taller — lo atenuado entre [corchetes] es relleno que falta llenar.</div>';
