@@ -1384,11 +1384,11 @@ const PUERTAS = {
 const ULTIMA = {
   collage: "fotos/31-collage.jpg",
   momentos: [
-    { fecha:"[FECHA]", titulo:"Tinder",
+    { fecha:"", titulo:"Tinder",
       texto:"No andaba buscando a nadie. Te vi, me gustaste y te escribí." },
-    { fecha:"[FECHA]", titulo:"El CCCT y Granier",
+    { fecha:"", titulo:"El CCCT y Granier",
       texto:"Un protector de pantalla, media hora pensando que me ibas a dejar plantado, y tu vibra." },
-    { fecha:"[FECHA]", titulo:"La Ciénaga", texto:"Las rocas, la cueva y tu risa en el santuario." },
+    { fecha:"", titulo:"La Ciénaga", texto:"Las rocas, la cueva y tu risa en el santuario." },
     { fecha:"2 de diciembre", titulo:"La cita", texto:"Te pedí que fueras mi novia." },
     { fecha:"Diciembre", titulo:"24 ventanas", texto:"Una cada mañana, ni antes ni todas de golpe." },
     { fecha:"Navidad", titulo:"El pijama", texto:"Lo más bonito que no pide ocasión. Te lo dije el 1." }
@@ -1632,7 +1632,7 @@ function htmlUltima(){
   if (U.collage) h += '<div class="u-sec">' + imagen(U.collage, "u-collage", "Fotos de los dos") + '</div>';
   if (U.momentos && U.momentos.length){
     h += '<div class="u-sec"><span class="u-eyebrow">2026</span><h2>Lo que vivimos</h2><ol class="u-linea">' +
-         U.momentos.map(m => '<li><div class="u-fecha">' + txt(m.fecha) + '</div><div class="u-mt">' + txt(m.titulo) +
+         U.momentos.map(m => '<li>' + (m.fecha ? '<div class="u-fecha">' + txt(m.fecha) + '</div>' : '') + '<div class="u-mt">' + txt(m.titulo) +
          '</div><div class="u-mx">' + txt(m.texto) + '</div></li>').join("") + '</ol></div>';
   }
   if (U.uvas && U.uvas.length){
