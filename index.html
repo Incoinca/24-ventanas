@@ -656,6 +656,7 @@
   .u-cierre .f-estrella{ width: 36px; height: 36px; color: var(--luz); margin: 0 auto 1rem; display:block; animation: brillarEstrella 4s ease-in-out infinite }
   .u-cierre .f-estrella svg{ width:100%; height:100%; fill: currentColor }
   .u-cierre .c1{ font-family: var(--display); font-weight:300; font-size: clamp(2.2rem, 9vw, 3.4rem) }
+  .u-cierre .c3{ margin-top:.4rem; font-family: var(--display); font-weight:300; font-size: clamp(1.4rem, 5.5vw, 1.9rem); color: var(--crema) }
   .u-cierre .c2{ margin-top:.8rem; font-family: var(--display); font-style: italic; color: var(--luz); font-size: 1.2rem }
   .falta{ opacity: .45; font-style: italic }
 
@@ -1431,6 +1432,7 @@ const ULTIMA = {
   ],
   cancion: null,          /* p. ej. { codigo:"fotos/31-spotify.png", url:"https://open.spotify.com/track/..." } */
   cierre: "Feliz año.",
+  cierre2: "Te amo mucho.",
   firma: "— " + DE
 };
 
@@ -1654,7 +1656,7 @@ function htmlUltima(){
         ? (U.cancion.codigo ? imagen(U.cancion.codigo, "", "Código de Spotify") : "") +
           (U.cancion.url ? '<a class="enlace" href="' + U.cancion.url + '" target="_blank" rel="noopener">Escuchar</a>' : "")
         : '<p class="falta">[LA CANCIÓN DEL FINAL]</p>') + '</div>';
-  h += '<div class="u-cierre"><span class="f-estrella">' + ESTRELLA + '</span><div class="c1">' + U.cierre + '</div><div class="c2">' + U.firma + '</div></div>';
+  h += '<div class="u-cierre"><span class="f-estrella">' + ESTRELLA + '</span><div class="c1">' + U.cierre + '</div>' + (U.cierre2 ? '<div class="c3">' + U.cierre2 + '</div>' : '') + '<div class="c2">' + U.firma + '</div></div>';
   if (preview) h += '<div class="nota-edit">Taller — lo atenuado entre [corchetes] es relleno que falta llenar.</div>';
   return h;
 }
