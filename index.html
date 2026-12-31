@@ -625,6 +625,27 @@
   .u-fecha{ font-size:.68rem; letter-spacing:.2em; text-transform:uppercase; color: var(--luz) }
   .u-mt{ font-family: var(--display); font-size: 1.35rem; line-height:1.2; margin:.15rem 0 .25rem }
   .u-mx{ color: var(--crema-dim) }
+  .u-uintro{ text-align:center; font-family: var(--display); font-style: italic; font-size: 1.1rem; line-height:1.6; color: var(--crema-dim); max-width: 36ch; margin: 0 auto 1.6rem; text-wrap: balance }
+  .u-uvas{ display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .7rem }
+  .u-uva{
+    position: relative; min-height: 6.2rem; border-radius: 12px; cursor: pointer;
+    border: 1px solid var(--borde); background: rgba(18,26,38,.7); color: var(--crema);
+    display:flex; align-items:center; justify-content:center; padding: .8rem; font-family: var(--cuerpo); text-align:center;
+    transition: background .3s ease, border-color .3s ease;
+  }
+  .u-uva:focus-visible{ outline: 2px solid var(--crema); outline-offset: 2px }
+  .u-bola{
+    width: 3rem; height: 3rem; border-radius: 50%; display:grid; place-items:center;
+    background: radial-gradient(circle at 35% 30%, #d8f0a8, #7fb04f 55%, #4d7a2c);
+    box-shadow: inset -4px -6px 10px rgba(0,0,0,.25), 0 0 18px -4px rgba(143,183,155,.6);
+    color: #1c2a12; font: 700 .9rem/1 var(--cuerpo);
+    transition: transform .35s ease, opacity .35s ease;
+  }
+  .u-utxt{ display:none; font-size: .92rem; line-height: 1.4 }
+  .u-uva.comida{ grid-column: 1 / -1; min-height: 0; justify-content:flex-start; text-align:left; gap: .8rem; border-color: rgba(240,179,87,.45); background: rgba(240,179,87,.07) }
+  .u-uva.comida .u-bola{ width: 1.8rem; height: 1.8rem; font-size: .7rem; flex: none }
+  .u-uva.comida .u-utxt{ display:block; font-size: 1rem }
+  .u-uhint{ text-align:center; margin-top: 1rem; font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: var(--crema-dim) }
   .u-carta p{ font-family: var(--display); font-weight:300; font-size: 1.15rem; line-height: 1.8; margin-bottom: 1rem }
   .u-lista{ list-style:none; display:flex; flex-direction:column; gap:.8rem }
   .u-lista li{ padding: 1rem 1.1rem; border: 1px solid var(--borde); border-radius: 8px; background: rgba(18,26,38,.6); font-size: 1.02rem }
@@ -1368,6 +1389,8 @@ const ULTIMA = {
     { fecha:"Diciembre", titulo:"24 ventanas", texto:"Una cada mañana, ni antes ni todas de golpe." },
     { fecha:"Navidad", titulo:"El pijama", texto:"Lo más bonito que no pide ocasión. Te lo dije el 1." }
   ],
+  uvasIntro: "Dicen que hoy uno se come 12 uvas y pide 12 deseos. Yo en vez de deseos te traigo 12 cosas que me hacen feliz de haberte conocido.",
+  uvas: ["[1]","[2]","[3]","[4]","[5]","[6]","[7]","[8]","[9]","[10]","[11]","[12]"],
   carta: [
     "[AQUÍ VA LA CARTA DEL 31]",
     "[Cuando me la mandes en bruto, la paso a tu voz y la pongo aquí.]"
@@ -1583,6 +1606,15 @@ function htmlUltima(){
          U.momentos.map(m => '<li><div class="u-fecha">' + txt(m.fecha) + '</div><div class="u-mt">' + txt(m.titulo) +
          '</div><div class="u-mx">' + txt(m.texto) + '</div></li>').join("") + '</ol></div>';
   }
+  if (U.uvas && U.uvas.length){
+    h += '<div class="u-sec"><span class="u-eyebrow">A medianoche</span><h2>12 uvas</h2>' +
+         '<p class="u-uintro">' + U.uvasIntro + '</p>' +
+         '<div class="u-uvas" role="list">' + U.uvas.map((u, i) =>
+           '<button type="button" class="u-uva" role="listitem" aria-expanded="false" data-i="' + i + '">' +
+           '<span class="u-bola" aria-hidden="true">' + (i + 1) + '</span>' +
+           '<span class="u-utxt">' + txt(u) + '</span></button>').join("") + '</div>' +
+         '<p class="u-uhint" id="u-uhint">Toca cada uva.</p></div>';
+  }
   if (U.carta && U.carta.length){
     h += '<div class="u-sec"><span class="u-eyebrow">Para leer con calma</span><h2>La carta</h2><div class="u-carta">' +
          U.carta.map(p => '<p>' + txt(p) + '</p>').join("") + '</div></div>';
@@ -1607,6 +1639,13 @@ function htmlUltima(){
 function abrirUltima(el, dia){
   ultimaDesde = el;
   uDentro.innerHTML = htmlUltima();
+  const uvas = uDentro.querySelectorAll(".u-uva");
+  uvas.forEach(b => b.addEventListener("click", () => {
+    b.classList.add("comida"); b.setAttribute("aria-expanded", "true");
+    const quedan = [...uvas].filter(x => !x.classList.contains("comida")).length;
+    const hint = document.getElementById("u-uhint");
+    if (hint) hint.textContent = quedan ? ("Quedan " + quedan + ".") : "Las 12. Feliz año.";
+  }));
   ultima.hidden = false;
   ultima.scrollTop = 0;
   document.body.style.overflow = "hidden";
